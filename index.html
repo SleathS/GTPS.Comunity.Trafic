@@ -3,1359 +3,832 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GTPS Lock Price & Market Traffic Webhook Sender</title>
+  <title>GT Lock Traffic Studio - BGL/IDR Webhook Poster</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #0b0e14;
-      color: #f1f5f9;
+      background-color: #0b111a;
+      color: #e2e8f0;
     }
-    .font-mono {
+    .font-mono-num {
       font-family: 'JetBrains Mono', monospace;
     }
+    /* Custom scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #111622;
+      background: #0f172a;
     }
     ::-webkit-scrollbar-thumb {
-      background: #2b354b;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #3d4b69;
+      background: #334155;
+      border-radius: 3px;
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#0b0e14] text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-    <!-- Header -->
-    <header class="bg-[#111622] border border-slate-800/90 rounded-2xl p-5 sm:p-6 mb-6 shadow-xl shadow-black/30">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="flex items-start gap-4">
-          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold text-xl shrink-0 shadow-lg shadow-emerald-500/20">
-            📈
-          </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">GTPS Lock Price &amp; Market Traffic</h1>
-              <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                1 Lock = 1 Format + Grafik
-              </span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1">
-              Update Harga Lock Rupiah (Naik / Turun / Stabil) • Custom Nama Lock &amp; Auto-Generate Gambar Grafik ke Discord
-            </p>
-          </div>
-        </div>
+<body class="min-h-screen flex flex-col">
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span id="saveIndicator" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-medium text-emerald-400">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Auto-Saved
-          </span>
-          <button type="button" onclick="resetTemplate()" class="px-3.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700 text-xs font-semibold text-slate-200 transition">
-            Reset Contoh
-          </button>
-          <button type="button" onclick="addLockCard()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold shadow-lg shadow-emerald-500/20 transition">
-            <span class="text-base leading-none">+</span> Tambah List Harga Lock
-          </button>
-        </div>
+  <!-- Top Navbar -->
+  <header class="bg-[#111926] border-b border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-lg bg-sky-500/15 border border-sky-500/40 flex items-center justify-center">
+        <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L4 7v10l8 5 8-5V7l-8-5zm0 2.3L17.6 7.8 12 11.3 6.4 7.8 12 4.3zM6 9.8l5 3.1v6.2l-5-3.1V9.8zm7 9.3v-6.2l5-3.1v6.2l-5 3.1z"/>
+        </svg>
       </div>
-    </header>
-
-    <!-- Main Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Left Column -->
-      <div class="lg:col-span-7 space-y-6">
-        <!-- 1. Locked Webhook Config -->
-        <section class="bg-[#111622] border border-slate-800/90 rounded-2xl p-5 shadow-lg">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-              <span>🔒</span> 1. Discord Webhook Harga Lock (Terkunci Permanen)
-            </h2>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
-              Locked &amp; Ready
-            </span>
-          </div>
-
-          <div class="space-y-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-400 mb-1">Webhook URL</label>
-              <input
-                id="webhookUrl"
-                type="text"
-                readonly
-                value="https://discord.com/api/webhooks/1579347801006014498/T2oco9Pyzg-mVp_YEAGWAuh2hONUEFr8tZkPOIT0ay0K64kdUx3Wlb16Qb_yz8wowyq1"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-slate-800 text-xs font-mono text-slate-400 select-all focus:outline-none cursor-not-allowed"
-              />
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-medium text-slate-400 mb-1">Nama Bot Pengirim</label>
-                <input
-                  id="botName"
-                  type="text"
-                  oninput="handleGlobalInput()"
-                  value="GTPS Market & Lock Tracker"
-                  placeholder="Nama Bot Webhook"
-                  class="w-full px-3.5 py-2 rounded-xl bg-[#090d16] border border-slate-800 focus:border-indigo-500 text-xs sm:text-sm text-white focus:outline-none"
-                />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-400 mb-1">Teks Footer Embed</label>
-                <input
-                  id="footerText"
-                  type="text"
-                  oninput="handleGlobalInput()"
-                  value="GTPS Community || Indonesia • Real-Time Lock Market"
-                  placeholder="Footer embed"
-                  class="w-full px-3.5 py-2 rounded-xl bg-[#090d16] border border-slate-800 focus:border-indigo-500 text-xs sm:text-sm text-white focus:outline-none"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 2. Quick Trend Manager -->
-        <section class="bg-[#111622] border border-slate-800/90 rounded-2xl p-5 shadow-lg">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                <span>⚡</span> 2. Daftar List Harga Lock Tersimpan (Quick Edit Tren)
-              </h2>
-              <p class="text-xs text-slate-400 mt-0.5">
-                Klik <strong class="text-emerald-400">📈 Naik</strong>, <strong class="text-rose-400">📉 Turun</strong>, atau <strong class="text-amber-400">➖ Stabil</strong> untuk ubah grafik otomatis lalu kirim ke Discord.
-              </p>
-            </div>
-            <div id="trendCounters" class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold"></div>
-          </div>
-
-          <div id="quickTrendList" class="space-y-2.5"></div>
-        </section>
-
-        <!-- 3. Detailed Lock Price Cards -->
-        <section class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-              <span>💎</span> 3. Detail Harga Lock &amp; Grafik Traffic (1 Kartu = 1 Pesan)
-            </h2>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="addLockCard()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-400 transition">
-                <span>+</span> Tambah Lock Baru
-              </button>
-              <button type="button" id="sendAllBtn" onclick="sendAllLocks()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/25 transition">
-                <span>🚀</span> Kirim Semua (1 per 1 Terpisah)
-              </button>
-            </div>
-          </div>
-
-          <div id="lockCardsContainer" class="space-y-5"></div>
-
-          <!-- Big Bottom + Button -->
-          <button
-            type="button"
-            onclick="addLockCard()"
-            class="w-full py-4 rounded-2xl border-2 border-dashed border-slate-700/90 hover:border-emerald-500/70 bg-[#111622]/60 hover:bg-emerald-500/5 text-slate-300 hover:text-emerald-300 font-bold text-sm flex items-center justify-center gap-2 transition"
-          >
-            <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-lg font-extrabold">+</span>
-            Tambah List Harga Lock Baru
-          </button>
-        </section>
-      </div>
-
-      <!-- Right Column: Live Discord Preview -->
-      <div class="lg:col-span-5 lg:sticky lg:top-6 space-y-4">
-        <div class="bg-[#111622] border border-slate-800/90 rounded-2xl p-5 shadow-xl">
-          <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
-            <div>
-              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
-                <span>👁️</span> Live Discord Embed + Grafik Traffic
-              </h2>
-              <p class="text-xs text-slate-400 mt-0.5">Gambar grafik otomatis ikut terkirim saat tombol Kirim ditekan</p>
-            </div>
-            <span id="previewCountBadge" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs font-semibold text-indigo-300">
-              1 Pesan
-            </span>
-          </div>
-
-          <div id="discordPreviewContainer" class="bg-[#313338] rounded-xl p-4 space-y-4 max-h-[76vh] overflow-y-auto border border-black/30"></div>
-        </div>
+      <div>
+        <h1 class="text-lg font-bold text-white tracking-tight">GT Lock Traffic Studio</h1>
+        <p class="text-xs text-slate-400">Generator Grafik BGL/IDR & Auto-Post Discord Webhook</p>
       </div>
     </div>
-  </div>
+    <div class="flex items-center gap-3">
+      <span class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        Webhook Terhubung
+      </span>
+    </div>
+  </header>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
-    <div id="toastInner" class="px-4 py-3 rounded-xl shadow-2xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-slate-900 border-slate-700 text-white"></div>
-  </div>
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Column: Control Panel -->
+    <section class="lg:col-span-4 space-y-5">
+      <div class="bg-[#131c2b] border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h2 class="font-semibold text-white text-sm uppercase tracking-wider">Pengaturan Harga Lock</h2>
+          <select id="lockType" class="bg-[#0b111a] border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-sky-400 font-semibold focus:outline-none focus:border-sky-500">
+            <option value="BGL">BGL / IDR (Blue Gem Lock)</option>
+            <option value="DL">DL / IDR (Diamond Lock)</option>
+            <option value="WL">WL / IDR (World Lock)</option>
+          </select>
+        </div>
+
+        <!-- Harga Take & Jual Reseller -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+          <div class="bg-[#0d1420] p-3.5 rounded-lg border border-slate-800/90">
+            <label class="block text-xs font-medium text-emerald-400 mb-1.5">
+              Harga Take Reseller (Toko Beli) - Rp
+            </label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">Rp</span>
+              <input type="number" id="takePrice" value="120000" step="500"
+                class="w-full bg-[#152033] border border-slate-700 rounded-lg pl-10 pr-3 py-2 text-white font-mono-num font-bold text-base focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Harga kita membeli/menampung dari player/reseller.</p>
+          </div>
+
+          <div class="bg-[#0d1420] p-3.5 rounded-lg border border-slate-800/90">
+            <label class="block text-xs font-medium text-rose-400 mb-1.5">
+              Harga Jual Reseller (Toko Jual) - Rp
+            </label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">Rp</span>
+              <input type="number" id="sellPrice" value="132000" step="500"
+                class="w-full bg-[#152033] border border-slate-700 rounded-lg pl-10 pr-3 py-2 text-white font-mono-num font-bold text-base focus:outline-none focus:border-rose-500 transition" />
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Harga jual eceran/reseller ke pembeli.</p>
+          </div>
+        </div>
+
+        <!-- Mode Tampilan Kartu Utama -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Fokus Kartu Utama pada Gambar</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btnModeTake" onclick="setDisplayMode('TAKE')"
+              class="py-2 px-3 rounded-lg text-xs font-semibold border transition bg-sky-500/20 border-sky-500 text-sky-300">
+              Toko Beli (Take)
+            </button>
+            <button type="button" id="btnModeSell" onclick="setDisplayMode('SELL')"
+              class="py-2 px-3 rounded-lg text-xs font-semibold border transition bg-[#0d1420] border-slate-700 text-slate-400 hover:text-white">
+              Toko Jual (Sell)
+            </button>
+          </div>
+        </div>
+
+        <!-- Statistik Tambahan -->
+        <div class="grid grid-cols-3 gap-2.5 pt-1">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Perubahan 7h (%)</label>
+            <input type="number" id="stat7d" value="-22.58" step="0.01"
+              class="w-full bg-[#0b111a] border border-slate-700 rounded-md px-2.5 py-1.5 text-xs font-mono-num text-white focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Perubahan 30h (%)</label>
+            <input type="number" id="stat30d" value="34.83" step="0.01"
+              class="w-full bg-[#0b111a] border border-slate-700 rounded-md px-2.5 py-1.5 text-xs font-mono-num text-white focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Perubahan 1th (%)</label>
+            <input type="number" id="stat1y" value="275.00" step="0.01"
+              class="w-full bg-[#0b111a] border border-slate-700 rounded-md px-2.5 py-1.5 text-xs font-mono-num text-white focus:outline-none focus:border-sky-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Tertinggi (All-Time High)</label>
+            <input type="number" id="statHigh" value="555000" step="1000"
+              class="w-full bg-[#0b111a] border border-slate-700 rounded-md px-2.5 py-1.5 text-xs font-mono-num text-white focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Terendah (All-Time Low)</label>
+            <input type="number" id="statLow" value="9500" step="500"
+              class="w-full bg-[#0b111a] border border-slate-700 rounded-md px-2.5 py-1.5 text-xs font-mono-num text-white focus:outline-none focus:border-sky-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Banner Komunitas</label>
+            <input type="text" id="bannerTitle" value="INDONESIA"
+              class="w-full bg-[#0b111a] border border-slate-700 rounded-md px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Sub-Banner</label>
+            <input type="text" id="bannerSubtitle" value="Growtopia Community Market"
+              class="w-full bg-[#0b111a] border border-slate-700 rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500" />
+          </div>
+        </div>
+
+        <!-- Webhook URL Input -->
+        <div class="pt-2 border-t border-slate-800">
+          <label class="block text-xs font-medium text-slate-300 mb-1">Discord Webhook URL</label>
+          <input type="text" id="webhookUrl"
+            value="https://discord.com/api/webhooks/1579347801006014498/T2oco9Pyzg-mVp_YEAGWAuh2hONUEFr8tZkPOIT0ay0K64kdUx3Wlb16Qb_yz8wowyq1"
+            class="w-full bg-[#0b111a] border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-300 font-mono-num focus:outline-none focus:border-sky-500" />
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-2.5 pt-2">
+          <button type="button" id="btnSendWebhook" onclick="sendToDiscord()"
+            class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-sky-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+            </svg>
+            <span>Kirim Grafik & Harga ke Discord</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="randomizeChartHistory()"
+              class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition cursor-pointer">
+              Acak Riwayat Candle
+            </button>
+            <button type="button" onclick="downloadImage()"
+              class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition cursor-pointer">
+              Download PNG
+            </button>
+          </div>
+        </div>
+
+        <!-- Status Alert -->
+        <div id="statusBox" class="hidden rounded-lg p-3 text-xs font-medium"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Canvas Preview -->
+    <section class="lg:col-span-8 flex flex-col gap-4">
+      <div class="bg-[#131c2b] border border-slate-800 rounded-xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+            <h2 class="text-sm font-semibold text-white">Live Preview Gambar Webhook (1200 x 650 px)</h2>
+          </div>
+          <span class="text-xs text-slate-400">Otomatis ter-update saat harga diubah</span>
+        </div>
+
+        <!-- Canvas Container -->
+        <div class="w-full overflow-x-auto rounded-lg border border-slate-700/80 bg-[#192334] shadow-inner">
+          <canvas id="trafficCanvas" width="1200" height="650" class="w-full h-auto block"></canvas>
+        </div>
+      </div>
+
+      <!-- Ringkasan Kalkulasi Reseller -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-[#131c2b] border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Harga Take Reseller</p>
+          <p id="cardTakeVal" class="text-xl font-bold text-emerald-400 font-mono-num mt-1">Rp 120.000</p>
+          <p class="text-[11px] text-slate-500 mt-1">Rate Beli / Tampung</p>
+        </div>
+        <div class="bg-[#131c2b] border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Harga Jual Reseller</p>
+          <p id="cardSellVal" class="text-xl font-bold text-sky-400 font-mono-num mt-1">Rp 132.000</p>
+          <p class="text-[11px] text-slate-500 mt-1">Rate Jual Ecer / Reseller</p>
+        </div>
+        <div class="bg-[#131c2b] border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Selisih / Spread Margin</p>
+          <p id="cardSpreadVal" class="text-xl font-bold text-amber-400 font-mono-num mt-1">Rp 12.000 (10,00%)</p>
+          <p class="text-[11px] text-slate-500 mt-1">Profit per 1 Lock</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
 
   <script>
-    const LOCKED_WEBHOOK_URL =
-      "https://discord.com/api/webhooks/1579347801006014498/T2oco9Pyzg-mVp_YEAGWAuh2hONUEFr8tZkPOIT0ay0K64kdUx3Wlb16Qb_yz8wowyq1";
-    const STORAGE_KEY = "gtps_lock_market_traffic_v2";
+    const canvas = document.getElementById('trafficCanvas');
+    const ctx = canvas.getContext('2d');
 
-    const TREND_META = {
-      up: {
-        key: "up",
-        shortLabel: "Naik",
-        badgeText: "📈 HARGA NAIK (BULLISH)",
-        embedLabel: "📈 HARGA NAIK",
-        hex: "#22c55e",
-        decimalColor: 2278750,
-        cardBorder: "border-emerald-500/40",
-        pillClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
-        chartLine: "#22c55e",
-        chartGlow: "rgba(34, 197, 94, 0.35)",
-        chartFillTop: "rgba(34, 197, 94, 0.32)",
-        chartFillBottom: "rgba(34, 197, 94, 0.01)"
-      },
-      down: {
-        key: "down",
-        shortLabel: "Turun",
-        badgeText: "📉 HARGA TURUN (BEARISH)",
-        embedLabel: "📉 HARGA TURUN",
-        hex: "#ef4444",
-        decimalColor: 15680580,
-        cardBorder: "border-rose-500/40",
-        pillClass: "bg-rose-500/15 text-rose-300 border-rose-500/40",
-        chartLine: "#ef4444",
-        chartGlow: "rgba(239, 68, 68, 0.35)",
-        chartFillTop: "rgba(239, 68, 68, 0.32)",
-        chartFillBottom: "rgba(239, 68, 68, 0.01)"
-      },
-      stable: {
-        key: "stable",
-        shortLabel: "Stabil",
-        badgeText: "➖ HARGA STABIL (SIDEWAYS)",
-        embedLabel: "➖ HARGA STABIL",
-        hex: "#f59e0b",
-        decimalColor: 16098851,
-        cardBorder: "border-amber-500/40",
-        pillClass: "bg-amber-500/15 text-amber-300 border-amber-500/40",
-        chartLine: "#f59e0b",
-        chartGlow: "rgba(245, 158, 11, 0.35)",
-        chartFillTop: "rgba(245, 158, 11, 0.28)",
-        chartFillBottom: "rgba(245, 158, 11, 0.01)"
-      }
-    };
+    let displayMode = 'TAKE'; // 'TAKE' or 'SELL'
+    let candles = [];
 
-    const LOCK_PRESETS = [
-      { label: "Blue Gem Lock (BGL)", name: "Blue Gem Lock", code: "BGL" },
-      { label: "Diamond Lock (DL)", name: "Diamond Lock", code: "DL" },
-      { label: "World Lock (WL)", name: "World Lock", code: "WL" },
-      { label: "Black Gem Lock (BBGL)", name: "Black Gem Lock", code: "BBGL" },
-      { label: "Custom Lock", name: "Custom GTPS Lock", code: "LOCK" }
-    ];
-
-    const DEFAULT_LOCKS = [
-      {
-        id: "lock_" + Date.now(),
-        lockName: "Blue Gem Lock",
-        lockCode: "BGL",
-        serverName: "GTPS Community",
-        trend: "up",
-        prevPrice: 12000,
-        currPrice: 15000,
-        note: "Rate eceran & borongan via QRIS / Dana • Stok aman",
-        discordUrl: "https://discord.gg/gtpscommunity",
-        dirtyUpdate: false
-      }
-    ];
-
-    let appState = {
-      botName: "GTPS Market & Lock Tracker",
-      footerText: "GTPS Community || Indonesia • Real-Time Lock Market",
-      locks: JSON.parse(JSON.stringify(DEFAULT_LOCKS))
-    };
-
-    function enforceLockedWebhook() {
-      const input = document.getElementById("webhookUrl");
-      if (input) {
-        input.value = LOCKED_WEBHOOK_URL;
-        input.setAttribute("readonly", "readonly");
-      }
+    // Format angka ke Rupiah titik (contoh: 120000 -> 120.000)
+    function formatIDR(num) {
+      return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.locks) && parsed.locks.length > 0) {
-            appState.botName = parsed.botName || appState.botName;
-            appState.footerText = parsed.footerText || appState.footerText;
-            appState.locks = parsed.locks.map((item) => ({
-              id: item.id || "lock_" + Math.random().toString(36).slice(2, 9),
-              lockName: item.lockName ?? "Blue Gem Lock",
-              lockCode: item.lockCode ?? "BGL",
-              serverName: item.serverName ?? "GTPS Community",
-              trend: TREND_META[item.trend] ? item.trend : "up",
-              prevPrice: Number(item.prevPrice) || 0,
-              currPrice: Number(item.currPrice) || 0,
-              note: item.note ?? "",
-              discordUrl: item.discordUrl ?? "",
-              dirtyUpdate: Boolean(item.dirtyUpdate)
-            }));
-          }
-        }
-      } catch (e) {
-        console.warn("Gagal membaca state lokal:", e);
-      }
-
-      enforceLockedWebhook();
-      document.getElementById("botName").value = appState.botName;
-      document.getElementById("footerText").value = appState.footerText;
+    function formatPct(num) {
+      const sign = num >= 0 ? '+' : '';
+      return sign + num.toFixed(2).replace('.', ',') + '%';
     }
 
-    function saveState() {
-      enforceLockedWebhook();
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        const indicator = document.getElementById("saveIndicator");
-        indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Tersimpan`;
-      } catch (e) {
-        console.warn("Gagal menyimpan state:", e);
-      }
+    function getFormattedDate() {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const now = new Date();
+      return `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
     }
 
-    function handleGlobalInput() {
-      appState.botName = document.getElementById("botName").value;
-      appState.footerText = document.getElementById("footerText").value;
-      saveState();
-      renderPreview();
-    }
+    function setDisplayMode(mode) {
+      displayMode = mode;
+      const btnTake = document.getElementById('btnModeTake');
+      const btnSell = document.getElementById('btnModeSell');
 
-    function formatRupiah(num) {
-      const val = Math.round(Number(num) || 0);
-      return "Rp " + val.toLocaleString("id-ID");
-    }
-
-    function computePriceStats(item) {
-      const prev = Math.max(0, Number(item.prevPrice) || 0);
-      const curr = Math.max(0, Number(item.currPrice) || 0);
-      const diff = curr - prev;
-      const absDiff = Math.abs(diff);
-      let pct = 0;
-      if (prev > 0) {
-        pct = (diff / prev) * 100;
-      } else if (curr > 0) {
-        pct = 100;
-      }
-      const sign = diff > 0 ? "+" : diff < 0 ? "-" : "";
-      const pctText = `${sign}${Math.abs(pct).toFixed(1)}%`;
-      const diffText = diff === 0 ? "Rp 0 (0.0%)" : `${sign}${formatRupiah(absDiff)} (${pctText})`;
-
-      return { prev, curr, diff, absDiff, pct, pctText, diffText };
-    }
-
-    function normalizeUrl(url) {
-      const trimmed = (url || "").trim();
-      if (!trimmed) return "";
-      if (/^https?:\/\//i.test(trimmed)) return trimmed;
-      return "https://" + trimmed;
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-
-    function addLockCard() {
-      appState.locks.push({
-        id: "lock_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        lockName: "Diamond Lock",
-        lockCode: "DL",
-        serverName: "GTPS Community",
-        trend: "up",
-        prevPrice: 150,
-        currPrice: 200,
-        note: "Rate eceran & borongan • Fast respon admin",
-        discordUrl: "https://discord.gg/gtpscommunity",
-        dirtyUpdate: false
-      });
-      saveState();
-      renderAll();
-      showToast("Kartu harga lock baru ditambahkan (+1)", "success");
-    }
-
-    function duplicateLockCard(id) {
-      const idx = appState.locks.findIndex((x) => x.id === id);
-      if (idx === -1) return;
-      const src = appState.locks[idx];
-      const copy = {
-        ...JSON.parse(JSON.stringify(src)),
-        id: "lock_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        lockName: src.lockName + " (Copy)"
-      };
-      appState.locks.splice(idx + 1, 0, copy);
-      saveState();
-      renderAll();
-      showToast("Kartu lock berhasil diduplikat", "success");
-    }
-
-    function removeLockCard(id) {
-      if (appState.locks.length <= 1) {
-        showToast("Minimal harus menyisakan 1 kartu harga lock", "warning");
-        return;
-      }
-      appState.locks = appState.locks.filter((x) => x.id !== id);
-      saveState();
-      renderAll();
-      showToast("Kartu harga lock dihapus", "info");
-    }
-
-    function resetTemplate() {
-      appState = {
-        botName: "GTPS Market & Lock Tracker",
-        footerText: "GTPS Community || Indonesia • Real-Time Lock Market",
-        locks: [
-          {
-            id: "lock_" + Date.now(),
-            lockName: "Blue Gem Lock",
-            lockCode: "BGL",
-            serverName: "GTPS Community",
-            trend: "up",
-            prevPrice: 12000,
-            currPrice: 15000,
-            note: "Rate eceran & borongan via QRIS / Dana • Stok aman",
-            discordUrl: "https://discord.gg/gtpscommunity",
-            dirtyUpdate: false
-          }
-        ]
-      };
-      enforceLockedWebhook();
-      document.getElementById("botName").value = appState.botName;
-      document.getElementById("footerText").value = appState.footerText;
-      saveState();
-      renderAll();
-      showToast("Template direset ke contoh Blue Gem Lock (GTPS Community)", "success");
-    }
-
-    function applyLockPreset(id, name, code) {
-      const item = appState.locks.find((x) => x.id === id);
-      if (!item) return;
-      item.lockName = name;
-      item.lockCode = code;
-      item.dirtyUpdate = true;
-      saveState();
-      renderAll();
-      showToast(`Preset "${name} (${code})" diterapkan`, "success");
-    }
-
-    function setLockTrend(id, newTrend) {
-      const item = appState.locks.find((x) => x.id === id);
-      if (!item || !TREND_META[newTrend]) return;
-      if (item.trend !== newTrend) {
-        item.trend = newTrend;
-        item.dirtyUpdate = true;
-        saveState();
-        renderAll();
-        showToast(`Tren "${item.lockName}" diubah ke ${TREND_META[newTrend].shortLabel}`, "success");
-      }
-    }
-
-    function updateLockField(id, field, value) {
-      const item = appState.locks.find((x) => x.id === id);
-      if (!item) return;
-
-      if (field === "prevPrice" || field === "currPrice") {
-        item[field] = Math.max(0, Number(value) || 0);
-        if (item.currPrice > item.prevPrice) {
-          item.trend = "up";
-        } else if (item.currPrice < item.prevPrice) {
-          item.trend = "down";
-        } else {
-          item.trend = "stable";
-        }
-        item.dirtyUpdate = true;
-        saveState();
-        renderAll();
-        return;
-      }
-
-      if (field === "lockCode") {
-        item.lockCode = String(value || "").toUpperCase().slice(0, 12);
+      if (mode === 'TAKE') {
+        btnTake.className = 'py-2 px-3 rounded-lg text-xs font-semibold border transition bg-sky-500/20 border-sky-500 text-sky-300';
+        btnSell.className = 'py-2 px-3 rounded-lg text-xs font-semibold border transition bg-[#0d1420] border-slate-700 text-slate-400 hover:text-white';
       } else {
-        item[field] = value;
+        btnSell.className = 'py-2 px-3 rounded-lg text-xs font-semibold border transition bg-rose-500/20 border-rose-500 text-rose-300';
+        btnTake.className = 'py-2 px-3 rounded-lg text-xs font-semibold border transition bg-[#0d1420] border-slate-700 text-slate-400 hover:text-white';
       }
-
-      saveState();
-
-      if (field === "lockName" || field === "lockCode" || field === "serverName") {
-        const titleEl = document.getElementById(`card-title-${id}`);
-        if (titleEl) {
-          const codeLabel = item.lockCode ? ` (${item.lockCode})` : "";
-          titleEl.textContent = `${item.lockName || "Custom Lock"}${codeLabel}`;
-        }
-        renderQuickTrendList();
-      }
-      renderPreview();
+      renderCanvas();
     }
 
-    /**
-     * Generate High-Resolution Market Traffic Chart Image via HTML5 Canvas
-     */
-    function generateTrafficChartDataUrl(item) {
-      const canvas = document.createElement("canvas");
-      const width = 880;
-      const height = 430;
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d");
+    // Generate data candlestick realistis menuju harga target terkini
+    function generateCandles(targetPrice) {
+      const count = 68;
+      const data = [];
+      let current = targetPrice * 0.48; // Mulai dari sekitar 48% harga sekarang agar terlihat uptrend seperti referensi
 
-      const meta = TREND_META[item.trend] || TREND_META.up;
-      const stats = computePriceStats(item);
-      const lockTitle = (item.lockName || "Custom Lock").trim();
-      const lockCode = (item.lockCode || "LOCK").trim().toUpperCase();
-      const serverName = (item.serverName || "GTPS Community").trim();
+      for (let i = 0; i < count; i++) {
+        const progress = i / (count - 1);
+        // Kurva eksponensial halus menuju targetPrice
+        const expected = (targetPrice * 0.48) + (targetPrice * 0.52) * Math.pow(progress, 1.45);
+        const volatility = targetPrice * 0.045;
 
-      // Background Gradient
-      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-      bgGrad.addColorStop(0, "#0b101b");
-      bgGrad.addColorStop(1, "#131b2e");
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, width, height);
+        const open = i === 0 ? current : data[i - 1].close;
+        let close = expected + (Math.random() - 0.46) * volatility;
 
-      // Subtle Border
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(1, 1, width - 2, height - 2);
+        // Pastikan candle terakhir menutup tepat di targetPrice
+        if (i === count - 1) {
+          close = targetPrice;
+        }
 
-      // Top Accent Line
-      ctx.fillStyle = meta.hex;
-      ctx.fillRect(0, 0, width, 6);
+        const high = Math.max(open, close) + Math.random() * (volatility * 0.75);
+        const low = Math.min(open, close) - Math.random() * (volatility * 0.65);
+        const volume = 15 + Math.random() * 85;
 
-      // Header Info
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "700 15px Inter, sans-serif";
-      ctx.fillText(`MARKET TRAFFIC • ${serverName.toUpperCase()}`, 36, 44);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 32px Inter, sans-serif";
-      ctx.fillText(`${lockTitle} (${lockCode})`, 36, 84);
-
-      // Status Pill Top Right
-      const pillText =
-        item.trend === "up"
-          ? `▲ NAIK ${stats.pctText}`
-          : item.trend === "down"
-          ? `▼ TURUN ${stats.pctText}`
-          : `▬ STABIL 0.0%`;
-
-      ctx.font = "800 17px Inter, sans-serif";
-      const pillWidth = ctx.measureText(pillText).width + 36;
-      const pillX = width - pillWidth - 36;
-      const pillY = 28;
-
-      ctx.fillStyle =
-        item.trend === "up"
-          ? "rgba(34, 197, 94, 0.18)"
-          : item.trend === "down"
-          ? "rgba(239, 68, 68, 0.18)"
-          : "rgba(245, 158, 11, 0.18)";
-      roundRect(ctx, pillX, pillY, pillWidth, 38, 12, true, false);
-      ctx.strokeStyle = meta.hex;
-      ctx.lineWidth = 1.5;
-      roundRect(ctx, pillX, pillY, pillWidth, 38, 12, false, true);
-
-      ctx.fillStyle = meta.hex;
-      ctx.fillText(pillText, pillX + 18, pillY + 25);
-
-      // Current Price Highlight Box
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "600 14px Inter, sans-serif";
-      ctx.fillText("HARGA SEKARANG", 36, 122);
-
-      ctx.fillStyle = meta.hex;
-      ctx.font = "900 38px 'JetBrains Mono', monospace";
-      ctx.fillText(formatRupiah(stats.curr), 36, 162);
-
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "600 15px Inter, sans-serif";
-      ctx.fillText(`Sebelumnya: ${formatRupiah(stats.prev)}   |   Selisih: ${stats.diffText}`, 36, 190);
-
-      // Chart Area Coordinates
-      const chartLeft = 44;
-      const chartRight = width - 44;
-      const chartTop = 215;
-      const chartBottom = 372;
-      const chartW = chartRight - chartLeft;
-      const chartH = chartBottom - chartTop;
-
-      // Chart Panel Background
-      ctx.fillStyle = "rgba(9, 13, 22, 0.72)";
-      roundRect(ctx, chartLeft - 8, chartTop - 10, chartW + 16, chartH + 22, 14, true, false);
-
-      // Grid Lines
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
-      ctx.lineWidth = 1;
-      for (let g = 0; g <= 4; g++) {
-        const gy = chartTop + (chartH / 4) * g;
-        ctx.beginPath();
-        ctx.moveTo(chartLeft, gy);
-        ctx.lineTo(chartRight, gy);
-        ctx.stroke();
+        data.push({ open, high, low, close, volume });
+        current = close;
       }
-      for (let v = 0; v <= 7; v++) {
-        const gx = chartLeft + (chartW / 7) * v;
-        ctx.beginPath();
-        ctx.moveTo(gx, chartTop);
-        ctx.lineTo(gx, chartBottom);
-        ctx.stroke();
-      }
+      candles = data;
+    }
 
-      // Generate Trend Points (8 steps)
-      let ratios = [];
-      if (item.trend === "up") {
-        ratios = [0.22, 0.30, 0.26, 0.44, 0.41, 0.63, 0.74, 0.90];
-      } else if (item.trend === "down") {
-        ratios = [0.88, 0.79, 0.83, 0.62, 0.66, 0.45, 0.32, 0.16];
+    function randomizeChartHistory() {
+      const takePrice = parseFloat(document.getElementById('takePrice').value) || 120000;
+      const sellPrice = parseFloat(document.getElementById('sellPrice').value) || 132000;
+      const activePrice = displayMode === 'TAKE' ? takePrice : sellPrice;
+      generateCandles(activePrice);
+      renderCanvas();
+    }
+
+    // Gambar ikon Blue Gem Lock (BGL) pixel/vector stylised
+    function drawLockIcon(x, y, size, lockType) {
+      ctx.save();
+      // Glow background
+      const grad = ctx.createRadialGradient(x + size/2, y + size/2, 4, x + size/2, y + size/2, size * 0.7);
+      if (lockType === 'BGL') {
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      } else if (lockType === 'DL') {
+        grad.addColorStop(0, 'rgba(96, 165, 250, 0.35)');
+        grad.addColorStop(1, 'rgba(96, 165, 250, 0)');
       } else {
-        ratios = [0.50, 0.54, 0.47, 0.52, 0.48, 0.53, 0.49, 0.51];
+        grad.addColorStop(0, 'rgba(250, 204, 21, 0.35)');
+        grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
       }
+      ctx.fillStyle = grad;
+      ctx.fillRect(x - 10, y - 10, size + 20, size + 20);
 
-      const points = ratios.map((r, idx) => {
-        const x = chartLeft + 24 + ((chartW - 48) / (ratios.length - 1)) * idx;
-        const y = chartBottom - r * (chartH - 28) - 14;
-        return { x, y };
-      });
-
-      // Draw Candlesticks behind the line
-      points.forEach((pt, idx) => {
-        if (idx === 0) return;
-        const prevPt = points[idx - 1];
-        const isStepUp = pt.y <= prevPt.y;
-        const candleColor = isStepUp ? "rgba(34, 197, 94, 0.35)" : "rgba(239, 68, 68, 0.35)";
-        const wickTop = Math.min(pt.y, prevPt.y) - 10;
-        const wickBottom = Math.max(pt.y, prevPt.y) + 10;
-
-        ctx.strokeStyle = candleColor;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(pt.x, wickTop);
-        ctx.lineTo(pt.x, wickBottom);
-        ctx.stroke();
-
-        ctx.fillStyle = candleColor;
-        const bodyTop = Math.min(pt.y, prevPt.y);
-        const bodyHeight = Math.max(6, Math.abs(pt.y - prevPt.y));
-        ctx.fillRect(pt.x - 6, bodyTop, 12, bodyHeight);
-      });
-
-      // Area Gradient under Line
-      const areaGrad = ctx.createLinearGradient(0, chartTop, 0, chartBottom);
-      areaGrad.addColorStop(0, meta.chartFillTop);
-      areaGrad.addColorStop(1, meta.chartFillBottom);
-
+      // Shackle (gagang gembok)
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.moveTo(points[0].x, chartBottom);
-      points.forEach((p) => ctx.lineTo(p.x, p.y));
-      ctx.lineTo(points[points.length - 1].x, chartBottom);
-      ctx.closePath();
-      ctx.fillStyle = areaGrad;
+      ctx.arc(x + size/2, y + size * 0.34, size * 0.24, Math.PI, 0, false);
+      ctx.stroke();
+
+      // Body gembok
+      const bodyGrad = ctx.createLinearGradient(x, y + size * 0.3, x + size, y + size);
+      if (lockType === 'BGL') {
+        bodyGrad.addColorStop(0, '#38bdf8');
+        bodyGrad.addColorStop(0.5, '#0284c7');
+        bodyGrad.addColorStop(1, '#1e3a8a');
+      } else if (lockType === 'DL') {
+        bodyGrad.addColorStop(0, '#93c5fd');
+        bodyGrad.addColorStop(1, '#1d4ed8');
+      } else {
+        bodyGrad.addColorStop(0, '#fde047');
+        bodyGrad.addColorStop(1, '#ca8a04');
+      }
+
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.roundRect(x + size * 0.14, y + size * 0.34, size * 0.72, size * 0.56, 8);
       ctx.fill();
 
-      // Main Glowing Line
-      ctx.save();
-      ctx.shadowColor = meta.chartGlow;
-      ctx.shadowBlur = 14;
-      ctx.strokeStyle = meta.chartLine;
-      ctx.lineWidth = 4.5;
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Lubang kunci
+      ctx.fillStyle = '#0f172a';
       ctx.beginPath();
-      points.forEach((p, i) => {
-        if (i === 0) ctx.moveTo(p.x, p.y);
-        else ctx.lineTo(p.x, p.y);
+      ctx.arc(x + size/2, y + size * 0.56, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(x + size/2 - 2.5, y + size * 0.56, 5, 11);
+
+      ctx.restore();
+    }
+
+    // Gambar banner Growtopia style di kiri bawah
+    function drawCommunityBanner(x, y, w, h, title, subtitle) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 6);
+      ctx.clip();
+
+      // Background sky & blocks Growtopia style
+      const skyGrad = ctx.createLinearGradient(x, y, x, y + h);
+      skyGrad.addColorStop(0, '#38bdf8');
+      skyGrad.addColorStop(0.65, '#7dd3fc');
+      skyGrad.addColorStop(0.65, '#4d7c0f');
+      skyGrad.addColorStop(0.75, '#78350f');
+      skyGrad.addColorStop(1, '#451a03');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(x, y, w, h);
+
+      // Pixel block accents
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.fillRect(x + 25, y + 20, 48, 20);
+      ctx.fillRect(x + w - 95, y + 18, 60, 22);
+
+      // Dark vignette overlay agar teks kontras
+      ctx.fillStyle = 'rgba(10, 15, 28, 0.42)';
+      ctx.fillRect(x, y, w, h);
+
+      // Teks Utama Banner (INDONESIA)
+      ctx.font = '900 54px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Outline hitam tebal
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#0f172a';
+      ctx.strokeText(title.toUpperCase(), x + w / 2, y + h * 0.46);
+
+      // Isi teks putih
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(title.toUpperCase(), x + w / 2, y + h * 0.46);
+
+      // Sub-banner box
+      const subW = Math.min(w - 40, ctx.measureText(subtitle).width * 0.42 + 60);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.beginPath();
+      ctx.roundRect(x + (w - subW) / 2, y + h * 0.72, subW, 26, 4);
+      ctx.fill();
+
+      ctx.font = 'italic 600 13px Inter, sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(subtitle, x + w / 2, y + h * 0.72 + 13);
+
+      ctx.restore();
+    }
+
+    function renderCanvas() {
+      const lockType = document.getElementById('lockType').value;
+      const takePrice = parseFloat(document.getElementById('takePrice').value) || 0;
+      const sellPrice = parseFloat(document.getElementById('sellPrice').value) || 0;
+      const stat7d = parseFloat(document.getElementById('stat7d').value) || 0;
+      const stat30d = parseFloat(document.getElementById('stat30d').value) || 0;
+      const stat1y = parseFloat(document.getElementById('stat1y').value) || 0;
+      const statHigh = parseFloat(document.getElementById('statHigh').value) || 0;
+      const statLow = parseFloat(document.getElementById('statLow').value) || 0;
+      const bannerTitle = document.getElementById('bannerTitle').value || 'INDONESIA';
+      const bannerSubtitle = document.getElementById('bannerSubtitle').value || 'Growtopia Community Market';
+
+      const spread = sellPrice - takePrice;
+      const spreadPct = takePrice > 0 ? (spread / takePrice) * 100 : 0;
+
+      // Update summary cards di UI
+      document.getElementById('cardTakeVal').textContent = `Rp ${formatIDR(takePrice)}`;
+      document.getElementById('cardSellVal').textContent = `Rp ${formatIDR(sellPrice)}`;
+      document.getElementById('cardSpreadVal').textContent = `Rp ${formatIDR(spread)} (${spreadPct.toFixed(2).replace('.', ',')}%)`;
+
+      const mainPrice = displayMode === 'TAKE' ? takePrice : sellPrice;
+      const modeLabel = displayMode === 'TAKE' ? 'Toko beli (Take)' : 'Toko jual (Reseller)';
+
+      if (candles.length === 0) {
+        generateCandles(mainPrice);
+      } else {
+        // Update candle terakhir mengikuti input harga terbaru
+        const last = candles[candles.length - 1];
+        last.close = mainPrice;
+        last.high = Math.max(last.open, mainPrice) * 1.025;
+        last.low = Math.min(last.open, mainPrice) * 0.99;
+      }
+
+      // 1. Background Utama
+      ctx.fillStyle = '#1b2638';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Panel Kanan (Area Chart) sedikit lebih gelap
+      const chartX = 665;
+      const chartY = 12;
+      const chartW = 523;
+      const chartH = 626;
+
+      ctx.fillStyle = '#141d2b';
+      ctx.fillRect(chartX, chartY, chartW, chartH);
+      ctx.strokeStyle = '#263449';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(chartX, chartY, chartW, chartH);
+
+      // ==========================================
+      // PANEL KIRI: INFORMASI HARGA & STATISTIK
+      // ==========================================
+      drawLockIcon(28, 32, 78, lockType);
+
+      // Pair & Mode Title
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = '700 24px Inter, sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(`${lockType}/IDR`, 122, 56);
+
+      const pairW = ctx.measureText(`${lockType}/IDR`).width;
+      ctx.font = '500 21px Inter, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(` · ${modeLabel}`, 122 + pairW + 4, 56);
+
+      // Harga Besar Utama
+      ctx.font = '800 50px Inter, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(`Rp ${formatIDR(mainPrice)}`, 122, 114);
+
+      // Sub-info Take & Jual Reseller langsung di bawah harga utama
+      ctx.font = '700 20px Inter, sans-serif';
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`Take: Rp ${formatIDR(takePrice)}`, 122, 148);
+
+      const takeTextW = ctx.measureText(`Take: Rp ${formatIDR(takePrice)}`).width;
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('  |  ', 122 + takeTextW, 148);
+      const sepW = ctx.measureText('  |  ').width;
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(`Jual: Rp ${formatIDR(sellPrice)}`, 122 + takeTextW + sepW, 148);
+
+      // Baris Statistik 1: 7h, 30h, 1th, Tertinggi
+      const row1Y = 205;
+      const col1 = 28, col2 = 140, col3 = 260, col4 = 395;
+
+      ctx.font = '500 18px Inter, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('7h', col1, row1Y);
+      ctx.fillText('30h', col2, row1Y);
+      ctx.fillText('1th', col3, row1Y);
+      ctx.fillText('Tertinggi', col4, row1Y);
+
+      ctx.font = '700 21px Inter, sans-serif';
+      ctx.fillStyle = stat7d >= 0 ? '#34d399' : '#f87171';
+      ctx.fillText(formatPct(stat7d), col1, row1Y + 34);
+
+      ctx.fillStyle = stat30d >= 0 ? '#34d399' : '#f87171';
+      ctx.fillText(formatPct(stat30d), col2, row1Y + 34);
+
+      ctx.fillStyle = stat1y >= 0 ? '#34d399' : '#f87171';
+      ctx.fillText(formatPct(stat1y), col3, row1Y + 34);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(`Rp ${formatIDR(statHigh)}`, col4, row1Y + 34);
+
+      // Baris Statistik 2: Terendah, Selisih, Post terakhir
+      const row2Y = 290;
+      ctx.font = '500 18px Inter, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('Terendah', col1, row2Y);
+      ctx.fillText('Selisih (Spread)', 260, row2Y);
+      ctx.fillText('Post terakhir', 505, row2Y);
+
+      ctx.font = '700 21px Inter, sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(`Rp ${formatIDR(statLow)}`, col1, row2Y + 34);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(`Rp ${formatIDR(spread)} (${spreadPct.toFixed(2).replace('.', ',')}%)`, 260, row2Y + 34);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText('Baru saja', 505, row2Y + 34);
+
+      // Banner Komunitas di Kiri Bawah
+      drawCommunityBanner(36, 365, 590, 240, bannerTitle, bannerSubtitle);
+
+      // ==========================================
+      // PANEL KANAN: CANDLESTICK CHART
+      // ==========================================
+      const padLeft = chartX + 14;
+      const padRight = chartX + chartW - 86;
+      const plotW = padRight - padLeft;
+      const plotTop = chartY + 86;
+      const plotBottom = chartY + chartH - 95;
+      const plotH = plotBottom - plotTop;
+
+      // Hitung Min/Max harga untuk skala Y
+      let minP = Infinity, maxP = -Infinity;
+      candles.forEach(c => {
+        if (c.low < minP) minP = c.low;
+        if (c.high > maxP) maxP = c.high;
       });
+      const rangeP = (maxP - minP) || 10000;
+      minP = Math.max(0, minP - rangeP * 0.12);
+      maxP = maxP + rangeP * 0.14;
+
+      const priceToY = (p) => plotBottom - ((p - minP) / (maxP - minP)) * plotH;
+
+      // Grid Horizontal & Label Harga Sumbu Y Kanan
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+      ctx.lineWidth = 1;
+      const gridSteps = 8;
+      for (let i = 0; i <= gridSteps; i++) {
+        const pVal = minP + ((maxP - minP) / gridSteps) * i;
+        const yPos = priceToY(pVal);
+
+        ctx.beginPath();
+        ctx.moveTo(chartX, yPos);
+        ctx.lineTo(padRight, yPos);
+        ctx.stroke();
+
+        ctx.font = '500 11px JetBrains Mono, monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Rp ${formatIDR(Math.round(pVal / 500) * 500)}`, padRight + 8, yPos + 4);
+      }
+
+      // Garis Pemisah Sumbu Y & Volume
+      ctx.strokeStyle = '#263449';
+      ctx.beginPath();
+      ctx.moveTo(padRight, chartY);
+      ctx.lineTo(padRight, chartY + chartH);
+      ctx.moveTo(chartX, plotBottom + 8);
+      ctx.lineTo(chartX + chartW, plotBottom + 8);
+      ctx.stroke();
+
+      // Watermark tengah chart
+      ctx.save();
+      ctx.font = '700 46px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.textAlign = 'center';
+      ctx.fillText('gtmarket.id', chartX + (plotW / 2), plotTop + plotH * 0.55);
+      ctx.restore();
+
+      // Gambar Candlestick & Volume Bars
+      const stepX = plotW / candles.length;
+      const candleW = Math.max(2.5, stepX * 0.62);
+
+      candles.forEach((c, idx) => {
+        const cx = padLeft + idx * stepX + stepX / 2;
+        const isBull = c.close >= c.open;
+        const color = isBull ? '#22c55e' : '#ef4444';
+
+        // Wick
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, priceToY(c.high));
+        ctx.lineTo(cx, priceToY(c.low));
+        ctx.stroke();
+
+        // Body
+        const yOpen = priceToY(c.open);
+        const yClose = priceToY(c.close);
+        const bodyH = Math.max(2, Math.abs(yClose - yOpen));
+        ctx.fillStyle = color;
+        ctx.fillRect(cx - candleW / 2, Math.min(yOpen, yClose), candleW, bodyH);
+
+        // Volume Bar di bagian bawah
+        const volMaxH = 65;
+        const volH = (c.volume / 100) * volMaxH;
+        ctx.fillStyle = isBull ? 'rgba(34, 197, 94, 0.45)' : 'rgba(239, 68, 68, 0.45)';
+        ctx.fillRect(cx - candleW / 2, chartY + chartH - 12 - volH, candleW, volH);
+      });
+
+      // Moving Averages (MA7, MA25, MA99)
+      function drawMA(period, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < candles.length; i++) {
+          const startIdx = Math.max(0, i - period + 1);
+          let sum = 0;
+          for (let j = startIdx; j <= i; j++) sum += candles[j].close;
+          const avg = sum / (i - startIdx + 1);
+          const cx = padLeft + i * stepX + stepX / 2;
+          const cy = priceToY(avg);
+          if (!started) {
+            ctx.moveTo(cx, cy);
+            started = true;
+          } else {
+            ctx.lineTo(cx, cy);
+          }
+        }
+        ctx.stroke();
+      }
+
+      drawMA(7, '#facc15');  // MA7 Kuning
+      drawMA(25, '#c084fc'); // MA25 Ungu
+      drawMA(55, '#38bdf8'); // MA99 Biru
+
+      // Garis Putus-putus Harga Aktif Sekarang
+      const activeY = priceToY(mainPrice);
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(chartX, activeY);
+      ctx.lineTo(padRight, activeY);
       ctx.stroke();
       ctx.restore();
 
-      // Draw Points & Final Arrow Indicator
-      points.forEach((p, i) => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, i === points.length - 1 ? 7 : 4, 0, Math.PI * 2);
-        ctx.fillStyle = i === points.length - 1 ? "#ffffff" : meta.chartLine;
-        ctx.fill();
-        if (i === points.length - 1) {
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = meta.chartLine;
-          ctx.stroke();
-        }
-      });
-
-      // Price Tags on Start and End Points
-      const firstPt = points[0];
-      const lastPt = points[points.length - 1];
-
-      ctx.font = "700 12px 'JetBrains Mono', monospace";
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillText(formatRupiah(stats.prev), firstPt.x - 10, Math.max(chartTop + 14, firstPt.y - 12));
-
-      ctx.font = "800 13px 'JetBrains Mono', monospace";
-      ctx.fillStyle = "#ffffff";
-      const endLabel = formatRupiah(stats.curr);
-      const endLabelW = ctx.measureText(endLabel).width;
-      ctx.fillText(endLabel, Math.min(chartRight - endLabelW, lastPt.x - endLabelW / 2), Math.max(chartTop + 16, lastPt.y - 14));
-
-      // Footer Timestamp
-      const nowStr = new Date().toLocaleString("id-ID", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-      ctx.fillStyle = "#64748b";
-      ctx.font = "600 12px Inter, sans-serif";
-      ctx.fillText(`GTPS Community || Indonesia • Update: ${nowStr} WIB`, 36, height - 16);
-
-      return canvas.toDataURL("image/png");
-    }
-
-    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      // Badge Hijau Harga Aktif di Sumbu Y Kanan
+      ctx.fillStyle = '#22c55e';
       ctx.beginPath();
-      ctx.moveTo(x + radius, y);
-      ctx.lineTo(x + width - radius, y);
-      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-      ctx.lineTo(x + width, y + height - radius);
-      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-      ctx.lineTo(x + radius, y + height);
-      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-      ctx.lineTo(x, y + radius);
-      ctx.quadraticCurveTo(x, y, x + radius, y);
-      ctx.closePath();
-      if (fill) ctx.fill();
-      if (stroke) ctx.stroke();
+      ctx.roundRect(padRight + 3, activeY - 11, 80, 22, 3);
+      ctx.fill();
+
+      ctx.font = '700 11px JetBrains Mono, monospace';
+      ctx.fillStyle = '#052e16';
+      ctx.textAlign = 'left';
+      ctx.fillText(`Rp ${formatIDR(mainPrice)}`, padRight + 7, activeY + 4);
+
+      // Header Info OHLC di Pojok Kiri Atas Chart
+      const lastC = candles[candles.length - 1];
+      ctx.textAlign = 'left';
+      ctx.font = '700 13px Inter, sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(`${lockType}/IDR · 1D · ${displayMode === 'TAKE' ? 'BUY' : 'SELL'}`, chartX + 12, chartY + 22);
+
+      ctx.font = '500 12px Inter, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(getFormattedDate(), chartX + 168, chartY + 22);
+
+      ctx.font = '500 11.5px JetBrains Mono, monospace';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(
+        `O Rp ${formatIDR(lastC.open)}  H Rp ${formatIDR(lastC.high)}  L Rp ${formatIDR(lastC.low)}  C Rp ${formatIDR(lastC.close)}`,
+        chartX + 12,
+        chartY + 42
+      );
+
+      ctx.font = '600 11px JetBrains Mono, monospace';
+      ctx.fillStyle = '#facc15';
+      ctx.fillText(`● MA7 Rp ${formatIDR(mainPrice * 0.97)}`, chartX + 12, chartY + 62);
+      ctx.fillStyle = '#c084fc';
+      ctx.fillText(`● MA25 Rp ${formatIDR(mainPrice * 0.89)}`, chartX + 148, chartY + 62);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(`● MA99 Rp ${formatIDR(mainPrice * 0.72)}`, chartX + 292, chartY + 62);
     }
 
-    function buildSingleLockPayload(item) {
-      const meta = TREND_META[item.trend] || TREND_META.up;
-      const stats = computePriceStats(item);
-      const lockName = (item.lockName || "Custom Lock").trim();
-      const lockCode = (item.lockCode || "LOCK").trim().toUpperCase();
-      const serverName = (item.serverName || "GTPS Community").trim();
-      const discordLink = normalizeUrl(item.discordUrl);
-      const note = (item.note || "").trim();
-
-      const lines = [
-        `**Server GTPS:** ${serverName}`,
-        `**Status Market:** ${meta.embedLabel}`,
-        `**Harga Sekarang:** \`${formatRupiah(stats.curr)}\` / ${lockCode}`,
-        `**Harga Sebelumnya:** ~~${formatRupiah(stats.prev)}~~`,
-        `**Perubahan:** **${stats.diffText}**`,
-        note ? `**Catatan Rate / Info:** ${note}` : null,
-        discordLink ? `**Order / Discord:** [Klik Join Discord ${serverName}](${discordLink})` : null
-      ].filter(Boolean);
-
-      const embed = {
-        title: `💎 UPDATE HARGA ${lockName.toUpperCase()} (${lockCode})`,
-        url: discordLink || undefined,
-        description: lines.join("\n"),
-        color: meta.decimalColor,
-        image: {
-          url: "attachment://traffic-chart.png"
-        },
-        footer: {
-          text: appState.footerText || "GTPS Community || Indonesia • Real-Time Lock Market"
-        },
-        timestamp: new Date().toISOString()
-      };
-
-      return {
-        username: (appState.botName || "GTPS Market & Lock Tracker").trim(),
-        embeds: [embed]
-      };
+    // Fungsi Download PNG Lokal
+    function downloadImage() {
+      const lockType = document.getElementById('lockType').value;
+      const link = document.createElement('a');
+      link.download = `traffic-${lockType.toLowerCase()}-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
     }
 
-    function dataURLtoBlob(dataUrl) {
-      const arr = dataUrl.split(",");
-      const mimeMatch = arr[0].match(/:(.*?);/);
-      const mime = mimeMatch ? mimeMatch[1] : "image/png";
-      const bstr = atob(arr[1]);
-      let n = bstr.length;
-      const u8arr = new Uint8Array(n);
-      while (n--) {
-        u8arr[n] = bstr.charCodeAt(n);
-      }
-      return new Blob([u8arr], { type: mime });
-    }
+    // Fungsi Kirim Gambar + Embed ke Discord Webhook
+    async function sendToDiscord() {
+      const webhookUrl = document.getElementById('webhookUrl').value.trim();
+      const statusBox = document.getElementById('statusBox');
+      const btn = document.getElementById('btnSendWebhook');
 
-    async function postLockToWebhook(item) {
-      enforceLockedWebhook();
-      const chartDataUrl = generateTrafficChartDataUrl(item);
-      const chartBlob = dataURLtoBlob(chartDataUrl);
-      const payload = buildSingleLockPayload(item);
-
-      const formData = new FormData();
-      formData.append("file", chartBlob, "traffic-chart.png");
-      formData.append("payload_json", JSON.stringify(payload));
-
-      const res = await fetch(LOCKED_WEBHOOK_URL, {
-        method: "POST",
-        body: formData
-      });
-
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`HTTP ${res.status}: ${errText}`);
+      if (!webhookUrl.startsWith('https://discord.com/api/webhooks/') && !webhookUrl.startsWith('https://discordapp.com/api/webhooks/')) {
+        showStatus('URL Discord Webhook tidak valid!', 'error');
+        return;
       }
 
-      item.dirtyUpdate = false;
-      saveState();
-    }
+      const lockType = document.getElementById('lockType').value;
+      const takePrice = parseFloat(document.getElementById('takePrice').value) || 0;
+      const sellPrice = parseFloat(document.getElementById('sellPrice').value) || 0;
+      const spread = sellPrice - takePrice;
+      const spreadPct = takePrice > 0 ? ((spread / takePrice) * 100).toFixed(2).replace('.', ',') : '0,00';
 
-    async function sendSingleLock(id) {
-      const item = appState.locks.find((x) => x.id === id);
-      if (!item) return;
-
-      const btn = document.getElementById(`send-btn-${id}`);
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = `<span>⏳</span> Mengirim Grafik...`;
-      }
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      showStatus('Sedang membuat gambar & mengirim ke Discord...', 'loading');
 
       try {
-        await postLockToWebhook(item);
-        renderAll();
-        showToast(`Harga "${item.lockName}" + Grafik Traffic terkirim ke Discord!`, "success");
+        // Konversi Canvas menjadi Blob PNG
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        const fileName = `traffic_${lockType.toLowerCase()}_${Date.now()}.png`;
+
+        const formData = new FormData();
+        formData.append('file', blob, fileName);
+
+        const payload = {
+          username: 'GT Market Traffic Bot',
+          embeds: [
+            {
+              title: `📊 UPDATE HARGA & TRAFIK ${lockType}/IDR`,
+              color: displayMode === 'TAKE' ? 38912 : 16007990,
+              fields: [
+                {
+                  name: '📥 Harga Take Reseller (Toko Beli)',
+                  value: `**Rp ${formatIDR(takePrice)}**`,
+                  inline: true
+                },
+                {
+                  name: '📤 Harga Jual Reseller (Toko Jual)',
+                  value: `**Rp ${formatIDR(sellPrice)}**`,
+                  inline: true
+                },
+                {
+                  name: '📈 Selisih (Spread)',
+                  value: `**Rp ${formatIDR(spread)} (${spreadPct}%)**`,
+                  inline: true
+                }
+              ],
+              image: {
+                url: `attachment://${fileName}`
+              },
+              footer: {
+                text: `Growtopia Market Tracker • ${getFormattedDate()}`
+              },
+              timestamp: new Date().toISOString()
+            }
+          ]
+        };
+
+        formData.append('payload_json', JSON.stringify(payload));
+
+        const response = await fetch(webhookUrl, {
+          method: 'POST',
+          body: formData
+        });
+
+        if (response.ok) {
+          showStatus('✅ Berhasil! Grafik dan update harga telah terkirim ke Discord Webhook.', 'success');
+        } else {
+          const errText = await response.text();
+          showStatus(`❌ Gagal mengirim (Status ${response.status}): ${errText}`, 'error');
+        }
       } catch (err) {
-        console.error(err);
-        showToast(`Gagal mengirim "${item.lockName}": ${err.message}`, "error");
+        showStatus(`❌ Terjadi kesalahan jaringan / CORS: ${err.message}`, 'error');
       } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = `<span>🚀</span> Kirim Update + Grafik`;
-        }
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
       }
     }
 
-    async function sendAllLocks() {
-      if (appState.locks.length === 0) return;
-      const btn = document.getElementById("sendAllBtn");
-      btn.disabled = true;
+    function showStatus(msg, type) {
+      const box = document.getElementById('statusBox');
+      box.classList.remove('hidden', 'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30', 'bg-rose-500/15', 'text-rose-300', 'border-rose-500/30', 'bg-sky-500/15', 'text-sky-300', 'border-sky-500/30');
+      box.classList.add('border');
 
-      let successCount = 0;
-      for (let i = 0; i < appState.locks.length; i++) {
-        const item = appState.locks[i];
-        btn.innerHTML = `<span>⏳</span> Mengirim ${i + 1}/${appState.locks.length}...`;
-        try {
-          await postLockToWebhook(item);
-          successCount++;
-          if (i < appState.locks.length - 1) {
-            await new Promise((r) => setTimeout(r, 750));
-          }
-        } catch (err) {
-          console.error(err);
-          showToast(`Error pada "${item.lockName}": ${err.message}`, "error");
-        }
+      if (type === 'success') {
+        box.classList.add('bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30');
+      } else if (type === 'error') {
+        box.classList.add('bg-rose-500/15', 'text-rose-300', 'border-rose-500/30');
+      } else {
+        box.classList.add('bg-sky-500/15', 'text-sky-300', 'border-sky-500/30');
       }
-
-      btn.disabled = false;
-      btn.innerHTML = `<span>🚀</span> Kirim Semua (1 per 1 Terpisah)`;
-      renderAll();
-      if (successCount > 0) {
-        showToast(`Selesai! ${successCount}/${appState.locks.length} update harga + grafik terkirim.`, "success");
-      }
+      box.textContent = msg;
     }
 
-    function copyLockJson(id) {
-      const item = appState.locks.find((x) => x.id === id);
-      if (!item) return;
-      const payload = buildSingleLockPayload(item);
-      navigator.clipboard
-        .writeText(JSON.stringify(payload, null, 2))
-        .then(() => showToast(`JSON "${item.lockName}" disalin ke clipboard!`, "success"))
-        .catch(() => showToast("Gagal menyalin JSON", "error"));
-    }
+    // Event listener untuk auto-update saat input berubah
+    const inputs = ['lockType', 'takePrice', 'sellPrice', 'stat7d', 'stat30d', 'stat1y', 'statHigh', 'statLow', 'bannerTitle', 'bannerSubtitle'];
+    inputs.forEach(id => {
+      document.getElementById(id).addEventListener('input', renderCanvas);
+    });
 
-    function downloadChartImage(id) {
-      const item = appState.locks.find((x) => x.id === id);
-      if (!item) return;
-      const dataUrl = generateTrafficChartDataUrl(item);
-      const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = `traffic-${(item.lockCode || "lock").toLowerCase()}.png`;
-      a.click();
-    }
-
-    function renderQuickTrendList() {
-      const container = document.getElementById("quickTrendList");
-      const counters = document.getElementById("trendCounters");
-
-      const upCount = appState.locks.filter((x) => x.trend === "up").length;
-      const downCount = appState.locks.filter((x) => x.trend === "down").length;
-      const stableCount = appState.locks.filter((x) => x.trend === "stable").length;
-
-      counters.innerHTML = `
-        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">📈 ${upCount} Naik</span>
-        <span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30">📉 ${downCount} Turun</span>
-        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">➖ ${stableCount} Stabil</span>
-      `;
-
-      container.innerHTML = appState.locks
-        .map((item, idx) => {
-          const stats = computePriceStats(item);
-          const codeLabel = item.lockCode ? `(${escapeHtml(item.lockCode)})` : "";
-          return `
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-[#090d16] border border-slate-800/90">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-xs font-mono font-bold text-slate-500">#${idx + 1}</span>
-                  <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(item.lockName)} ${codeLabel}</p>
-                  <span class="text-[11px] font-mono font-bold text-cyan-300">${formatRupiah(stats.curr)}</span>
-                  ${
-                    item.dirtyUpdate
-                      ? `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Update Siap</span>`
-                      : ""
-                  }
-                </div>
-                <p class="text-[11px] text-slate-400 truncate">${escapeHtml(item.serverName)} • ${stats.diffText}</p>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onclick="setLockTrend('${item.id}', 'up')"
-                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
-                    item.trend === "up"
-                      ? "bg-emerald-500 text-slate-950 border-emerald-400 shadow-sm shadow-emerald-500/30"
-                      : "bg-slate-900 text-slate-400 border-slate-800 hover:border-emerald-500/40 hover:text-emerald-300"
-                  }"
-                >
-                  📈 Naik
-                </button>
-                <button
-                  type="button"
-                  onclick="setLockTrend('${item.id}', 'down')"
-                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
-                    item.trend === "down"
-                      ? "bg-rose-500 text-white border-rose-400 shadow-sm shadow-rose-500/30"
-                      : "bg-slate-900 text-slate-400 border-slate-800 hover:border-rose-500/40 hover:text-rose-300"
-                  }"
-                >
-                  📉 Turun
-                </button>
-                <button
-                  type="button"
-                  onclick="setLockTrend('${item.id}', 'stable')"
-                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
-                    item.trend === "stable"
-                      ? "bg-amber-400 text-slate-950 border-amber-300 shadow-sm shadow-amber-500/30"
-                      : "bg-slate-900 text-slate-400 border-slate-800 hover:border-amber-500/40 hover:text-amber-300"
-                  }"
-                >
-                  ➖ Stabil
-                </button>
-                <button
-                  type="button"
-                  onclick="sendSingleLock('${item.id}')"
-                  class="ml-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition"
-                >
-                  🚀 Kirim
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function renderLockCards() {
-      const container = document.getElementById("lockCardsContainer");
-      container.innerHTML = appState.locks
-        .map((item, idx) => {
-          const meta = TREND_META[item.trend] || TREND_META.up;
-          const stats = computePriceStats(item);
-          const codeLabel = item.lockCode ? ` (${escapeHtml(item.lockCode)})` : "";
-
-          return `
-            <div class="bg-[#111622] border ${meta.cardBorder} rounded-2xl p-5 shadow-xl transition">
-              <!-- Card Header -->
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-800">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-xs font-mono font-bold">
-                    LOCK #${idx + 1}
-                  </span>
-                  <h3 id="card-title-${item.id}" class="text-sm sm:text-base font-extrabold text-white">
-                    ${escapeHtml(item.lockName || "Custom Lock")}${codeLabel}
-                  </h3>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${meta.pillClass}">
-                    ${meta.badgeText}
-                  </span>
-                </div>
-
-                <div class="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onclick="duplicateLockCard('${item.id}')"
-                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition"
-                  >
-                    Duplikat
-                  </button>
-                  <button
-                    type="button"
-                    onclick="removeLockCard('${item.id}')"
-                    class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-300 transition"
-                  >
-                    Hapus
-                  </button>
-                </div>
-              </div>
-
-              <!-- Quick Presets -->
-              <div class="mb-4">
-                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                  Preset Cepat Nama Lock (atau ketik custom di bawah)
-                </label>
-                <div class="flex flex-wrap gap-1.5">
-                  ${LOCK_PRESETS.map(
-                    (p) => `
-                    <button
-                      type="button"
-                      onclick="applyLockPreset('${item.id}', '${escapeHtml(p.name)}', '${escapeHtml(p.code)}')"
-                      class="px-2.5 py-1 rounded-lg bg-[#090d16] hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/40 text-[11px] font-semibold text-slate-300 transition"
-                    >
-                      ${escapeHtml(p.label)}
-                    </button>
-                  `
-                  ).join("")}
-                </div>
-              </div>
-
-              <!-- Custom Lock Name, Ticker & Server Name -->
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
-                <div class="sm:col-span-5">
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">
-                    💎 Nama Lock (Custom) <span class="text-rose-400">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value="${escapeHtml(item.lockName)}"
-                    oninput="updateLockField('${item.id}', 'lockName', this.value)"
-                    placeholder="Contoh: Blue Gem Lock / Royal Lock"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-slate-800 focus:border-indigo-500 text-sm font-semibold text-white focus:outline-none"
-                  />
-                </div>
-
-                <div class="sm:col-span-3">
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">
-                    🏷️ Singkatan / Kode
-                  </label>
-                  <input
-                    type="text"
-                    maxlength="12"
-                    value="${escapeHtml(item.lockCode)}"
-                    oninput="updateLockField('${item.id}', 'lockCode', this.value)"
-                    placeholder="BGL / DL / WL"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-slate-800 focus:border-indigo-500 text-sm font-mono font-bold uppercase text-cyan-300 focus:outline-none"
-                  />
-                </div>
-
-                <div class="sm:col-span-4">
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">
-                    🎮 Nama Server GTPS
-                  </label>
-                  <input
-                    type="text"
-                    value="${escapeHtml(item.serverName)}"
-                    oninput="updateLockField('${item.id}', 'serverName', this.value)"
-                    placeholder="GTPS Community"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-slate-800 focus:border-indigo-500 text-sm font-semibold text-white focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <!-- Trend Switcher -->
-              <div class="mb-4">
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">
-                  📊 Status Grafik Traffic (Naik / Turun / Stabil)
-                </label>
-                <div class="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onclick="setLockTrend('${item.id}', 'up')"
-                    class="py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 ${
-                      item.trend === "up"
-                        ? "bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-500/25"
-                        : "bg-[#090d16] text-slate-400 border-slate-800 hover:border-emerald-500/40 hover:text-emerald-300"
-                    }"
-                  >
-                    <span>📈</span> Harga Naik
-                  </button>
-                  <button
-                    type="button"
-                    onclick="setLockTrend('${item.id}', 'down')"
-                    class="py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 ${
-                      item.trend === "down"
-                        ? "bg-rose-500 text-white border-rose-400 shadow-md shadow-rose-500/25"
-                        : "bg-[#090d16] text-slate-400 border-slate-800 hover:border-rose-500/40 hover:text-rose-300"
-                    }"
-                  >
-                    <span>📉</span> Harga Turun
-                  </button>
-                  <button
-                    type="button"
-                    onclick="setLockTrend('${item.id}', 'stable')"
-                    class="py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 ${
-                      item.trend === "stable"
-                        ? "bg-amber-400 text-slate-950 border-amber-300 shadow-md shadow-amber-500/25"
-                        : "bg-[#090d16] text-slate-400 border-slate-800 hover:border-amber-500/40 hover:text-amber-300"
-                    }"
-                  >
-                    <span>➖</span> Stabil
-                  </button>
-                </div>
-              </div>
-
-              <!-- Price Inputs (Rupiah) -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3.5">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">
-                    💵 Harga Sebelumnya (Rupiah)
-                  </label>
-                  <div class="relative">
-                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-slate-400">Rp</span>
-                    <input
-                      type="number"
-                      min="0"
-                      step="100"
-                      value="${item.prevPrice}"
-                      oninput="updateLockField('${item.id}', 'prevPrice', this.value)"
-                      class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#090d16] border border-slate-800 focus:border-indigo-500 text-sm font-mono font-bold text-slate-200 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">
-                    💰 Harga Sekarang (Rupiah) <span class="text-rose-400">*</span>
-                  </label>
-                  <div class="relative">
-                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-emerald-400">Rp</span>
-                    <input
-                      type="number"
-                      min="0"
-                      step="100"
-                      value="${item.currPrice}"
-                      oninput="updateLockField('${item.id}', 'currPrice', this.value)"
-                      class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#090d16] border border-slate-800 focus:border-indigo-500 text-sm font-mono font-bold text-white focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <!-- Auto Diff Summary Pill -->
-              <div class="mb-3.5 px-3.5 py-2 rounded-xl bg-[#090d16] border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="text-slate-400">Kalkulasi Selisih Otomatis:</span>
-                <span class="font-mono font-bold" style="color: ${meta.hex};">${stats.diffText}</span>
-              </div>
-
-              <!-- Note & Discord Link -->
-              <div class="space-y-3">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">
-                    📝 Keterangan Rate / Pembayaran (Opsional)
-                  </label>
-                  <input
-                    type="text"
-                    value="${escapeHtml(item.note)}"
-                    oninput="updateLockField('${item.id}', 'note', this.value)"
-                    placeholder="Contoh: Rate eceran & borongan via QRIS / Dana"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-slate-800 focus:border-indigo-500 text-xs sm:text-sm text-slate-200 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1">
-                    🔗 Link Discord Order / Server (Bisa Diklik)
-                  </label>
-                  <input
-                    type="url"
-                    value="${escapeHtml(item.discordUrl)}"
-                    oninput="updateLockField('${item.id}', 'discordUrl', this.value)"
-                    placeholder="https://discord.gg/gtpscommunity"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d16] border border-slate-800 focus:border-indigo-500 text-xs sm:text-sm font-mono text-sky-300 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <!-- Card Footer Actions -->
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-4 mt-4 border-t border-slate-800">
-                <button
-                  type="button"
-                  onclick="downloadChartImage('${item.id}')"
-                  class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 transition"
-                >
-                  🖼️ Unduh Grafik PNG
-                </button>
-
-                <div class="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onclick="copyLockJson('${item.id}')"
-                    class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition"
-                  >
-                    📋 Salin JSON
-                  </button>
-                  <button
-                    type="button"
-                    id="send-btn-${item.id}"
-                    onclick="sendSingleLock('${item.id}')"
-                    class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/25 flex items-center gap-1.5 transition"
-                  >
-                    <span>🚀</span> Kirim Update + Grafik
-                  </button>
-                </div>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function renderPreview() {
-      const container = document.getElementById("discordPreviewContainer");
-      const badge = document.getElementById("previewCountBadge");
-      badge.textContent = `${appState.locks.length} Pesan Terpisah`;
-
-      const botName = escapeHtml(appState.botName || "GTPS Market & Lock Tracker");
-      const footerText = escapeHtml(appState.footerText || "GTPS Community || Indonesia • Real-Time Lock Market");
-
-      container.innerHTML = appState.locks
-        .map((item) => {
-          const meta = TREND_META[item.trend] || TREND_META.up;
-          const stats = computePriceStats(item);
-          const lockName = escapeHtml(item.lockName || "Custom Lock");
-          const lockCode = escapeHtml((item.lockCode || "LOCK").toUpperCase());
-          const serverName = escapeHtml(item.serverName || "GTPS Community");
-          const note = escapeHtml(item.note || "");
-          const discordLink = normalizeUrl(item.discordUrl);
-          const chartPreviewUrl = generateTrafficChartDataUrl(item);
-
-          return `
-            <div class="flex items-start gap-3">
-              <div class="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center text-slate-950 font-extrabold text-xs shrink-0 mt-0.5">
-                📈
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-1.5 mb-1">
-                  <span class="text-sm font-bold text-white">${botName}</span>
-                  <span class="px-1.5 py-0.2 rounded bg-[#5865f2] text-[10px] font-bold text-white uppercase">APP</span>
-                  <span class="text-[11px] text-slate-400">Hari ini</span>
-                </div>
-
-                <!-- Discord Embed Box -->
-                <div class="bg-[#2b2d31] rounded-r-lg rounded-l-sm p-3.5 border-l-4 shadow-sm" style="border-left-color: ${meta.hex};">
-                  <div class="space-y-1.5 text-[13px] leading-relaxed text-[#dbdee1]">
-                    <div>
-                      ${
-                        discordLink
-                          ? `<a href="${escapeHtml(discordLink)}" target="_blank" rel="noopener noreferrer" class="text-sm sm:text-base font-bold text-[#00a8fc] hover:underline">💎 UPDATE HARGA ${lockName.toUpperCase()} (${lockCode})</a>`
-                          : `<span class="text-sm sm:text-base font-bold text-white">💎 UPDATE HARGA ${lockName.toUpperCase()} (${lockCode})</span>`
-                      }
-                    </div>
-
-                    <div><strong class="text-white">Server GTPS:</strong> ${serverName}</div>
-                    <div><strong class="text-white">Status Market:</strong> ${meta.embedLabel}</div>
-                    <div>
-                      <strong class="text-white">Harga Sekarang:</strong>
-                      <code class="px-1.5 py-0.5 rounded bg-[#1e1f22] text-emerald-300 font-mono text-xs">${formatRupiah(stats.curr)}</code> / ${lockCode}
-                    </div>
-                    <div>
-                      <strong class="text-white">Harga Sebelumnya:</strong>
-                      <span class="line-through text-slate-400">${formatRupiah(stats.prev)}</span>
-                    </div>
-                    <div>
-                      <strong class="text-white">Perubahan:</strong>
-                      <strong style="color: ${meta.hex};">${stats.diffText}</strong>
-                    </div>
-
-                    ${note ? `<div><strong class="text-white">Catatan Rate / Info:</strong> ${note}</div>` : ""}
-
-                    ${
-                      discordLink
-                        ? `<div>
-                             <strong class="text-white">Order / Discord:</strong>
-                             <a href="${escapeHtml(discordLink)}" target="_blank" rel="noopener noreferrer" class="text-[#00a8fc] hover:underline font-medium">Klik Join Discord ${serverName}</a>
-                           </div>`
-                        : ""
-                    }
-
-                    <!-- Auto-Generated Traffic Chart Image -->
-                    <div class="pt-2">
-                      <img
-                        src="${chartPreviewUrl}"
-                        alt="Traffic Chart ${lockCode}"
-                        class="w-full rounded-lg border border-white/10 shadow-md"
-                      />
-                    </div>
-                  </div>
-
-                  <div class="mt-3 pt-2 border-t border-white/5 text-[11px] text-[#949ba4] flex items-center gap-1.5">
-                    <span>${footerText}</span>
-                    <span>•</span>
-                    <span>Baru saja</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function renderAll() {
-      renderQuickTrendList();
-      renderLockCards();
-      renderPreview();
-    }
-
-    let toastTimeout = null;
-    function showToast(message, type = "info") {
-      const toast = document.getElementById("toast");
-      const inner = document.getElementById("toastInner");
-
-      const styles = {
-        success: "bg-emerald-950/95 border-emerald-500/50 text-emerald-200",
-        error: "bg-rose-950/95 border-rose-500/50 text-rose-200",
-        warning: "bg-amber-950/95 border-amber-500/50 text-amber-200",
-        info: "bg-slate-900/95 border-slate-700 text-slate-200"
-      };
-
-      const icons = {
-        success: "✅",
-        error: "❌",
-        warning: "⚠️",
-        info: "ℹ️"
-      };
-
-      inner.className = `px-4 py-3 rounded-xl shadow-2xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 ${
-        styles[type] || styles.info
-      }`;
-      inner.innerHTML = `<span>${icons[type] || "ℹ️"}</span><span>${escapeHtml(message)}</span>`;
-
-      toast.classList.remove("hidden");
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add("hidden");
-      }, 3600);
-    }
-
-    loadState();
-    renderAll();
+    // Inisialisasi pertama kali
+    generateCandles(120000);
+    renderCanvas();
   </script>
 </body>
 </html>
